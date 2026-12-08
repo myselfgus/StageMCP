@@ -1,0 +1,44 @@
+/**
+ * dr-mcp — MCP remoto do ecossistema exemplo.com.
+ * Um endereço (/mcp) com as ferramentas de agenda, pagamento, pacientes, teleconsulta,
+ * transcrições e site. Cada ferramenta chama o worker dono do dado por RPC (service binding)
+ * ou lê o D1 dele; o dr-mcp não guarda dado próprio.
+ * Sem Access/OAuth nesta etapa (o usuário configura no painel).
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dr-mcp",
+  "main": "src/index.ts",
+  "account_id": "definido-na-implantacao",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "mcp.exemplo.com", "custom_domain": true }],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": { "enabled": true, "invocation_logs": false }
+  },
+  // Workers AI: Clef (decisão) e Clairic (extração) no interpretar_pedido.
+  "ai": { "binding": "AI" },
+  "services": [
+    // Agenda: horários, pagamentos, salas, leads (mesmas rotas da tela, como médico).
+    { "binding": "AGENDA", "service": "dr-agenda", "entrypoint": "AgendaRPC" },
+    // Cadastro do paciente (CPF → user_id) e sala fixa.
+    { "binding": "CLIENTES", "service": "dr-clientes", "entrypoint": "ClientesRPC" },
+    // Transcrição das consultas.
+    { "binding": "WTM", "service": "wtm", "entrypoint": "WtmRPC" },
+    // DoctorAlias: ferramentas do DoctorAgent (dr-doctor) e briefing do dia.
+    { "binding": "DOCTOR", "service": "dr-doctor", "entrypoint": "DoctorRPC" }
+  ],
+  "d1_databases": [
+    // Lista de transcrições do wtm (só SELECT, sem o texto).
+    { "binding": "WTM_DB", "database_name": "wtm", "database_id": "d4431533-b25c-4137-8e5e-a1d57c1c2fc6" },
+    // Conteúdo do site lido em tempo real pelo page-drgustavomendes (pages, blocks, site_config).
+    { "binding": "SITE_DB", "database_name": "dr_blog", "database_id": "3435a1ad-b8f4-4652-bc7c-729071bd2cd4" }
+  ],
+  "vars": {
+    "TIMEZONE": "America/Sao_Paulo"
+  }
+}
