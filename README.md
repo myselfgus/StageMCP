@@ -1,5 +1,15 @@
 <p align="center">
-  <img src="docs/marca/plataforma.svg" alt="Plataforma" width="420">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/marca/voither-fina-escuro.svg">
+    <img src="docs/marca/voither-fina.svg" alt="Voither" width="240">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/marca/modulos-escuro.svg">
+    <img src="docs/marca/modulos.svg" alt="Módulos da Voither: Praticien, Utente, Kalender, Ambiance, Sema, Apotheca, Ward e Polypress" width="420">
+  </picture>
 </p>
 
 <h1 align="center">StageMCP · o consultório por MCP</h1>
@@ -25,6 +35,7 @@ Três escolhas de desenho:
 
 ## Sumário
 
+- [Na Voither](#na-voither)
 - [O que dá para pedir](#o-que-dá-para-pedir)
 - [Arquitetura](#arquitetura)
 - [O ciclo de uma requisição](#o-ciclo-de-uma-requisição)
@@ -40,9 +51,50 @@ Três escolhas de desenho:
 - [Verificação de saúde](#verificação-de-saúde)
 - [Ligações com a plataforma](#ligações-com-a-plataforma)
 - [Segurança e privacidade](#segurança-e-privacidade)
+- [Recursos e dados](#recursos-e-dados)
 - [Tecnologia](#tecnologia)
+- [Comandos](#comandos)
 - [Estrutura do repositório](#estrutura-do-repositório)
+- [Sobre esta cópia pública](#sobre-esta-cópia-pública)
 - [Autoria](#autoria)
+
+## Na Voither
+
+A **Voither** é a plataforma. Cada módulo dela tem um nome, um ícone e uma cor. Este repositório (Worker `dr-mcp`) é infraestrutura comum aos módulos.
+
+| | Módulo | Papel | Cor | Código público |
+|---|---|---|---|---|
+| <img src="docs/marca/praticien.svg" alt="" height="22"> | Voither Praticien | médico | esmeralda `#00764F` | [StagePraticien](https://github.com/myselfgus/StagePraticien) |
+| <img src="docs/marca/utente.svg" alt="" height="22"> | Voither Utente | paciente | safira `#3A58C3` | [WorkerPatientAgent](https://github.com/myselfgus/WorkerPatientAgent) |
+| <img src="docs/marca/kalender.svg" alt="" height="22"> | Voither Kalender | agenda | água-marinha `#008399` | [StageSchedular](https://github.com/myselfgus/StageSchedular) |
+| <img src="docs/marca/ambiance.svg" alt="" height="22"> | Voither Ambiance | consulta | rubi `#AF283D` | [StageAmbiance](https://github.com/myselfgus/StageAmbiance), [WorkerScribeMeetings](https://github.com/myselfgus/WorkerScribeMeetings) |
+| <img src="docs/marca/sema.svg" alt="" height="22"> | Voither Sema | linguagem | ametista `#7945AB` | [StageSemiolex](https://github.com/myselfgus/StageSemiolex) |
+| <img src="docs/marca/apotheca.svg" alt="" height="22"> | Voither Apotheca | prescrição | topázio `#AB7306` | [apotheca](https://github.com/myselfgus/apotheca) |
+| <img src="docs/marca/ward.svg" alt="" height="22"> | Voither Ward | gestão | cornalina `#B64E10` | — |
+| <img src="docs/marca/polypress.svg" alt="" height="22"> | Voither Polypress | mídia | turmalina `#A8347F` | [WorkerMultimodalMedia](https://github.com/myselfgus/WorkerMultimodalMedia) |
+
+Infraestrutura comum aos módulos: [WorkerDevelopWorker](https://github.com/myselfgus/WorkerDevelopWorker), [UsersAccessEntrance](https://github.com/myselfgus/UsersAccessEntrance), [TrainingNewTrainees](https://github.com/myselfgus/TrainingNewTrainees), [LinguisticClinicalCorpus](https://github.com/myselfgus/LinguisticClinicalCorpus), [StageRTT](https://github.com/myselfgus/StageRTT), [StageMCP](https://github.com/myselfgus/StageMCP).
+
+### Com quem este serviço conversa
+
+```mermaid
+flowchart LR
+  n_dr_mcp(["StageMCP<br/>dr-mcp"])
+  n_dr_agenda["Voither Kalender<br/>dr-agenda"]:::kalender
+  n_dr_clientes["Voither Utente<br/>dr-clientes"]:::utente
+  n_wtm["WTM<br/>wtm"]
+  n_dr_doctor["Voither Praticien<br/>dr-doctor"]:::praticien
+  n_dr_mcp -->|"AgendaRPC"| n_dr_agenda
+  n_dr_mcp -->|"ClientesRPC"| n_dr_clientes
+  n_dr_mcp -->|"WtmRPC"| n_wtm
+  n_dr_mcp -->|"DoctorRPC"| n_dr_doctor
+  classDef praticien stroke:#00764F,stroke-width:2px
+  classDef utente stroke:#3A58C3,stroke-width:2px
+  classDef kalender stroke:#008399,stroke-width:2px
+  style n_dr_mcp stroke-width:4px
+```
+
+As setas vêm das ligações de serviço declaradas no `wrangler.jsonc` deste repositório e dos outros repositórios públicos da Voither. O rótulo da seta é o ponto de entrada chamado (`fetch` quando a chamada é HTTP).
 
 ## O que dá para pedir
 
@@ -68,9 +120,9 @@ flowchart LR
         AV["avaliacoes.ts<br/>avaliações do site"]
     end
 
-    subgraph Plataforma
-        AG["Schedular<br/>AgendaRPC"]
-        CL["Usager<br/>ClientesRPC"]
+    subgraph Voither
+        AG["Kalender<br/>AgendaRPC"]
+        CL["Utente<br/>ClientesRPC"]
         WTM["Transcribe Meeting<br/>WtmRPC"]
         DOC["Praticien<br/>DoctorRPC"]
     end
@@ -123,14 +175,14 @@ Se o agente do médico não responde ao pedido da lista, o Worker usa a última 
 
 | Grupo | Ferramentas | Dono do dado |
 |---|---|---|
-| **Agenda** | `agenda_listar`, `agenda_horario`, `agenda_criar`, `agenda_alterar`, `agenda_apagar`, `agenda_enviar_convite`, `agenda_criar_sala`, `agenda_leads`, `agenda_calendario` | [Schedular](https://github.com/myselfgus/StageSchedular) |
-| **Pagamentos** | `pagamento_pendentes`, `pagamento_link`, `pagamento_conferir`, `pagamento_liberar`, `pagamento_bloquear`, `pagamento_configuracao` | Schedular |
-| **Pacientes** | `pacientes_buscar`, `paciente`, `paciente_conversa` | [Usager](https://github.com/myselfgus/StageUsager) |
-| **Mensagens** | `mensagem_paciente` | Schedular, com anexos da pasta do paciente |
-| **Teleconsulta** | `teleconsulta_salas` | Schedular |
+| **Agenda** | `agenda_listar`, `agenda_horario`, `agenda_criar`, `agenda_alterar`, `agenda_apagar`, `agenda_enviar_convite`, `agenda_criar_sala`, `agenda_leads`, `agenda_calendario` | [Kalender](https://github.com/myselfgus/StageSchedular) |
+| **Pagamentos** | `pagamento_pendentes`, `pagamento_link`, `pagamento_conferir`, `pagamento_liberar`, `pagamento_bloquear`, `pagamento_configuracao` | Kalender |
+| **Pacientes** | `pacientes_buscar`, `paciente`, `paciente_conversa` | [Utente](https://github.com/myselfgus/StageUsager) |
+| **Mensagens** | `mensagem_paciente` | Kalender, com anexos da pasta do paciente |
+| **Teleconsulta** | `teleconsulta_salas` | Kalender |
 | **Transcrição** | `transcricoes`, `transcricao` | [Transcribe Meeting](https://github.com/myselfgus/WorkerTranscribeMeeting) |
 | **Site** | `site_paginas`, `site_pagina`, `site_config`, `site_config_definir`, `site_bloco_atualizar`, `site_avaliacoes`, `site_avaliacoes_sincronizar` | banco do site |
-| **Dia** | `briefing_enviar` | [Praticien](https://github.com/myselfgus/StagePraticien) e Schedular |
+| **Dia** | `briefing_enviar` | [Praticien](https://github.com/myselfgus/StagePraticien) e Kalender |
 | **Agente do médico** | `doctor_*` | Praticien |
 | **Modelos** | `interpretar_pedido` | Workers AI |
 
@@ -215,8 +267,8 @@ sequenceDiagram
     actor M as Médico
     participant C as Assistente
     participant D as dr-mcp
-    participant U as Usager
-    participant A as Schedular
+    participant U as Utente
+    participant A as Kalender
 
     M->>C: marca a Laura na quinta às 10h, com link
     C->>D: interpretar_pedido
@@ -279,8 +331,8 @@ Todo o consultório funciona no fuso de São Paulo. `tempo.ts` trata isso em um 
 
 | Serviço | Como | Para quê |
 |---|---|---|
-| [Schedular](https://github.com/myselfgus/StageSchedular) | `AgendaRPC` | horários, pagamentos, salas, convites, mensagens e e-mail ao médico |
-| [Usager](https://github.com/myselfgus/StageUsager) | `ClientesRPC` | busca e leitura do cadastro, conversa do paciente |
+| [Kalender](https://github.com/myselfgus/StageSchedular) | `AgendaRPC` | horários, pagamentos, salas, convites, mensagens e e-mail ao médico |
+| [Utente](https://github.com/myselfgus/StageUsager) | `ClientesRPC` | busca e leitura do cadastro, conversa do paciente |
 | [Transcribe Meeting](https://github.com/myselfgus/WorkerTranscribeMeeting) | `WtmRPC` e leitura do D1 | situação das transcrições |
 | [Praticien](https://github.com/myselfgus/StagePraticien) | `DoctorRPC` | ferramentas do agente do médico e guarda do briefing |
 | [Patient Agent](https://github.com/myselfgus/WorkerPatientAgent) | indireto, pela agenda | anexos da pasta do paciente |
@@ -297,6 +349,24 @@ Todo o consultório funciona no fuso de São Paulo. `tempo.ts` trata isso em um 
 - **Avaliações só com iniciais.**
 - **Anotações de risco** em todas as ferramentas, e instrução ao cliente para confirmar antes de criar, apagar ou cobrar. Essa confirmação é uma convenção com o cliente MCP, não uma trava do servidor.
 
+## Recursos e dados
+
+Onde este Worker guarda dados e o que ele usa da Cloudflare, lido do `wrangler.jsonc`.
+
+```mermaid
+flowchart LR
+  W(["Worker<br/>dr-mcp"])
+  W --- r1[("D1<br/>wtm")]
+  W --- r2[("D1<br/>dr_blog")]
+  W --- r3["Workers AI"]
+```
+
+| Recurso | Nome | Binding |
+|---|---|---|
+| D1 | `wtm` | `WTM_DB` |
+| D1 | `dr_blog` | `SITE_DB` |
+| Workers AI | — | — |
+
 ## Tecnologia
 
 | Camada | Uso |
@@ -308,6 +378,17 @@ Todo o consultório funciona no fuso de São Paulo. `tempo.ts` trata isso em um 
 | Service bindings com entrypoint | RPC com agenda, cadastro, transcrição e agente do médico |
 | D1 | leitura das transcrições, leitura e escrita do site |
 | Workers AI | decisão e extração em `interpretar_pedido` |
+
+## Comandos
+
+| Comando | O que roda |
+|---|---|
+| `npm run types` | `wrangler types` |
+| `npm run check` | `tsc --noEmit` |
+| `npm run dev` | `wrangler dev` |
+| `npm run deploy` | `wrangler deploy` |
+
+Nesta cópia, os endereços e identificadores do `wrangler.jsonc` são exemplos. Para publicar, é preciso trocar pelos da própria conta Cloudflare.
 
 ## Estrutura do repositório
 
@@ -321,6 +402,13 @@ src/
   rpc.ts          formas dos RPC usados
   tempo.ts        datas no fuso de São Paulo
 ```
+
+## Sobre esta cópia pública
+
+- **Estado do código:** igual ao da fonte em 07/12/2026 (commit `4eea137` da fonte).
+- **O que muda em relação à fonte:** 5 arquivos, em que endereços e identificadores de implantação foram trocados por exemplos. Os outros arquivos de código são idênticos, um a um.
+- **O que não vem:** as notas internas de desenvolvimento e o histórico de commits, que ficam na fonte.
+- **Uso:** público para leitura; todos os direitos reservados. Veja [LICENSE](LICENSE).
 
 ## Autoria
 
